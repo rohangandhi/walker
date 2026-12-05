@@ -1,0 +1,20 @@
+'use strict';
+// Pure view harness. No Bluetooth APIs, timers, or motion writes are invoked.
+const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs');
+const nodes=new Map(),show=id=>nodes.get(id).textContent;
+const get=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',style:{setProperty(k,v){this[k]=v}},dataset:{},addEventListener(){},setAttribute(){}});return nodes.get(id)};
+const s={phase:'idle',reading:null,target:1000,qualified:0,active:false,note:''};
+let fresh=false;
+const ctrl={session:()=>({snapshot:()=>s,fresh:()=>fresh,startGate:()=>s.phase==='idle'?'ready':'not-idle'}),MAX:3500,MIN:1000,PRESETS:[1500,2000,2500,3000,3500]};
+const cx=vm.createContext({document:{getElementById:get,addEventListener(){},hidden:false},window:{addEventListener(){}},navigator:{bluetooth:{}},performance:{now:()=>1234},PadControl:ctrl});
+vm.runInContext(fs.readFileSync('dist/walk-stats.js','utf8'),cx);vm.runInContext(fs.readFileSync('dist/remote.js','utf8'),cx);const run=v=>vm.runInContext(v,cx);
+assert.equal(show('requested'),'—');assert.equal(show('speed-value'),'—');assert(get('stop').disabled);
+run('link=true;writer={};render()');
+assert.equal(show('link-badge'),'No fresh reading');assert.equal(show('speed-value'),'—');assert.equal(get('stop').disabled,false);
+fresh=true;Object.assign(s,{reading:{speed:1.1,stateBits:1},phase:'adjusting',target:1200,active:true,note:'Waiting for speed confirmation.'});run('render()');
+assert.equal(show('speed-value'),'1.10');assert.equal(show('requested'),'1.2 km/h');
+fresh=false;run('render()');assert.equal(show('speed-value'),'—');assert.equal(show('requested'),'1.2 km/h');assert.equal(show('link-badge'),'No fresh reading');assert(!get('stop').disabled);
+fresh=true;Object.assign(s,{phase:'stopping',reading:{speed:1,stateBits:0},note:'Belt slowing. Waiting for zero.'});run('render()');assert.equal(show('speed-value'),'1.00');assert.equal(show('requested'),'Stop');assert.match(show('status'),/slowing/i);
+s.phase='fault';s.note='Stop not confirmed. Use the physical power switch now.';run('render()');assert.equal(show('link-badge'),'Check belt');assert.match(show('stop-help'),/physical power switch now/);assert.equal(get('stop').disabled,false);
+s.phase='disconnected';s.note='Connection lost. Use the physical power switch now.';run('link=false;writer=undefined;locked=true;render()');assert.equal(show('link-badge'),'Link lost');assert.equal(show('requested'),'—');assert.equal(show('speed-value'),'—');assert.match(show('stop-help'),/physical power switch now/);assert(get('stop').disabled);
+console.log('PASS: real remote presentation separates stale, measured and requested speed; shows slowing, unknown motion, fault and link-loss fallback without changing controls.');

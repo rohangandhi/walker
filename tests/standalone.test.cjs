@@ -1,0 +1,10 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync('Walking-Pad-Remote.html','utf8');
+const scripts=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.equal(scripts.length,5);assert.match(h,/<details class="settings"><summary aria-label="Menu"[^>]*>.*?Diagnostics.*?<\/details>/s);assert.match(h,/<footer class="dock"[^>]*>[\s\S]*?id="stop"/);assert.doesNotMatch(h,/<script[^>]+src=|<link\b|<a\b|fetch\(|WebSocket/);
+const old=fs.readFileSync('tests/remote.test.cjs','utf8');
+const start=old.indexOf("for(const f of ['pitpat-status'");
+const end=old.indexOf('const flush=',start);
+assert(start>=0&&end>start);
+const test=old.slice(0,start)+'for(const js of '+JSON.stringify(scripts.map(x=>x[1]))+') vm.runInContext(js,cx);\n'+old.slice(end);
+new Function('require',test)(require);

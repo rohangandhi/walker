@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empty-belt treadmill test</title><style>
+:root{font-family:system-ui,sans-serif;color-scheme:dark;background:#142522;color:#e2f0ea}main{max-width:40rem;margin:auto;padding:1.3rem}h1{font-size:clamp(1.8rem,7vw,3rem);line-height:1.1}p{line-height:1.5}.warning{border-left:5px solid #ffd28f;padding:.3rem 1rem;background:#342b21}button{display:inline-block;min-height:54px;margin:.35rem .35rem .35rem 0;padding:.7rem 1rem;border:1px solid #8eada1;border-radius:.6rem;background:#31534a;color:white;font:650 1rem system-ui}button:disabled{opacity:.42}#stop{background:#8b2727}label{display:block;padding:.7rem 0}input{width:1.2rem;height:1.2rem;vertical-align:middle}textarea{width:100%;box-sizing:border-box;background:#162522;color:#e6f6f0;font:1rem monospace}a{color:#b0efce}</style>
+<main><div>PRIVATE · V5 · OFF-BELT ONLY</div><h1>Test Start and Stop</h1>
+<p class="warning"><strong>Do not stand on the belt.</strong> Keep children and pets away. Stand next to the red physical power switch with it within reach. If motion doesn’t stop, the connection drops, or anything is unexpected, switch the pad off. Phone Stop needs a working Bluetooth link.</p>
+<p>Close other treadmill apps. Keep this Chrome tab visible and the phone unlocked. The test requests just <strong>1.0 km/h</strong>, then sends Stop after brief motion or a short timeout. It won’t restart automatically.</p>
+<button id="connect">Connect to pad</button>
+<p id="status" role="status">Not connected.</p>
+<label><input id="armed" type="checkbox"> Belt is empty and the red power switch is within reach.</label>
+<button id="start" disabled>Start empty-belt test</button><button id="stop" disabled>Stop</button>
+<h2>Test report</h2><textarea id="log" rows="10" readonly aria-label="Test report"></textarea><button id="copy">Copy report</button>
+<p><a href="/">Read-only Bluetooth checker</a></p></main>
+<script src="./pitpat-status.js?v=5" defer></script><script src="./belt-probe.js?v=5" defer></script><script src="./belt-test.js?v=5" defer></script></html>

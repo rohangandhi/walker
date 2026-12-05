@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#101513"><title>Walking pad · Remote</title>
+<style>
+:root{color-scheme:light;--paper:#f6f7f1;--surface:#fff;--ink:#192b20;--muted:#506255;--line:#ced6ca;--fern:#1e533c;--lime:#dbf58f;font:100%/1.42 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}[hidden],.symbols{display:none!important}html,body{margin:0}body{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}.viewport{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}.frame,.dock-inner{width:min(100%,38rem);margin-inline:auto}.frame{padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) 1rem max(1rem,env(safe-area-inset-left))}header{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}header p,h1,h2,p{margin:0}h1{font-size:1.45rem;line-height:1.15;letter-spacing:-.055em}h2{font-size:1.2rem;letter-spacing:-.035em;line-height:1.25}.eyebrow{font-weight:740;font-size:.75rem;letter-spacing:.13em;text-transform:uppercase}.brand{border-radius:.85rem;background:#dce9c7;color:#28513a;display:grid;place-items:center;width:2.75rem;height:2.75rem}.brand svg{width:1.9rem;height:1.9rem}.header-tag{margin-inline-start:auto;color:var(--muted);font-size:.875rem;font-weight:650}
+.telemetry{background:#183d2d;color:#f4f8ee;border-radius:1.25rem;padding:1.1rem 1.25rem 1rem}.tele-top,.sec-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}.tele-top h2{color:#d5e3ce}.badge{font-size:.8125rem;font-weight:660;border:1px solid #73907a;border-radius:5rem;color:#e4efde;padding:.25rem .65rem}.badge[data-mode=live]{background:#d9f78e;border-color:#d9f78e;color:#233e23}.badge[data-mode=warn]{background:#ffe3b1;color:#452d08;border-color:#ffe3b1}
+.dial{display:flex;align-items:baseline;gap:.55rem;margin:.32rem 0 .52rem;font-variant-numeric:tabular-nums}#speed-value{font-size:clamp(3.4rem,16vw,5rem);font-weight:600;line-height:1.04;letter-spacing:-.075em}.units{font-size:1.05rem;font-weight:600;color:#c3d4be}.scale{position:relative;height:.44rem;border-radius:1rem;background:repeating-linear-gradient(90deg,#54745f 0,#54745f calc(10% - .2rem),transparent calc(10% - .2rem),transparent 10%);overflow:hidden}.scale i{display:block;height:100%;width:var(--portion,0%);background:repeating-linear-gradient(90deg,var(--lime) 0,var(--lime) calc(10% - .2rem),transparent calc(10% - .2rem),transparent 10%);background-size:100cqw auto}.scale{container-type:inline-size}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}.metrics>div{display:grid;gap:.07rem}.metrics>div+div{border-left:1px solid #4d6f59;padding-left:1rem}.metric-title{font-size:.8125rem;color:#c8dbca}.metrics b{font-size:1rem;line-height:1.24;font-variant-numeric:tabular-nums}.metrics small{font-size:.86rem;font-weight:550}
+.control{margin-top:.75rem;background:var(--surface);border:1px solid var(--line);padding:.65rem .95rem .85rem;border-radius:1.1rem}.sec-head{min-height:2.75rem}button,textarea,input{font:inherit}button{min-height:3rem;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:none;border-radius:.75rem;font-weight:680;line-height:1.15}button:disabled,input:disabled{cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #226aaa;outline-offset:3px}button:not(:disabled):active{filter:brightness(.91)}button svg,summary svg{width:1.15rem;height:1.15rem;flex:none}.link-btn{min-height:3rem;color:var(--fern);background:transparent;padding:.5rem .35rem}.link-btn:disabled{color:#59695f}#status{color:var(--muted);font-size:.94rem;overflow-wrap:anywhere;margin:.1rem 0 .65rem}#status[data-mode=warn]{color:#713415;font-weight:700}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.step{min-height:3.5rem;gap:.6rem;background:#e2ebd6;color:#1b4029;border:1px solid #abbd9c}.step strong{font-size:1.65rem;font-weight:550}.step:disabled,.start:disabled{color:#5c675f;background:#eef1eb;border:1px solid #d7ddd4}.step-note,.hint,.care p,.detail-body p{font-size:.875rem;color:var(--muted)}.step-note{margin:.45rem 0 .55rem}.check{display:flex;align-items:center;gap:.65rem;min-height:3rem;border-top:1px solid var(--line);font-size:.95rem;cursor:pointer}.check input{margin:0;width:1.3rem;height:1.3rem;accent-color:#28553c;flex:none}.start{width:100%;min-height:3.15rem;background:var(--fern);color:#fff}.hint{margin-top:.4rem}.care{margin:1rem .35rem .7rem}.care h2{font-size:1rem;margin-bottom:.16rem}.care p{line-height:1.5}details{border-top:1px solid var(--line);margin:0 .25rem}summary{display:flex;align-items:center;gap:.5rem;cursor:pointer;min-height:3rem;list-style:none;font-weight:650}summary::-webkit-details-marker{display:none}.expand{margin-left:auto;font-size:1.35rem}details[open] .expand{transform:rotate(45deg)}.detail-body{padding:.1rem 0 .8rem}.detail-body label{font-weight:650;font-size:.9rem}.detail-body textarea{display:block;width:100%;margin:.4rem 0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:.6rem;padding:.6rem;font:1rem/1.4 ui-monospace,monospace}.copy{padding:0 .9rem;background:#dce9d5;color:var(--ink)}a{color:var(--fern);text-underline-offset:.16rem}.detail-body a{display:inline-block;padding:.7rem .1rem}
+.dock{z-index:1;background:var(--surface);border-top:1px solid var(--line)}.dock-inner{padding:.62rem max(1rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}#stop{width:100%;min-height:3.45rem;background:#a52229;color:#fff;font-size:1.14rem}#stop:disabled{background:#f1e5e4;color:#765456;border:1px solid #dac0be}#stop-help{font-size:.8125rem;color:#4f5b53;line-height:1.28;text-align:center;margin:.4rem 0 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:44rem){.frame{padding-top:1.6rem}.dock-inner{padding-block-start:.85rem}.telemetry{padding:1.3rem 1.5rem}.control{padding:1rem 1.3rem}}@media(max-width:30rem){.viewport{scrollbar-gutter:auto}}@media(max-height:28rem){.dock-inner{padding-block:.25rem}#stop{min-height:3rem}#stop-help{margin:.12rem}}@media(forced-colors:active){button,.badge,.scale{border:1px solid ButtonText}}
+
+/* Compact phone remote. All motion commands still use the shared controller. */
+header{margin-bottom:.7rem}.telemetry{padding:.8rem 1rem}.target{color:#c8dbca;font-size:.875rem;margin-top:.35rem;display:flex;justify-content:space-between;gap:.5rem}.target b{color:#fff;font-variant-numeric:tabular-nums}.control{display:grid;gap:.45rem;padding:.4rem .7rem .65rem}.sec-head{justify-content:flex-end}.presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.27rem}.presets .step{min-width:0;min-height:3rem;padding:0 .1rem;font-size:1rem;font-variant-numeric:tabular-nums}.presets .step[aria-pressed=true]{background:#d9f78e;border-color:#5a7737;color:#22401d}.steps{gap:.4rem}.steps .step{min-height:2.85rem}.start{min-height:3rem}.hint{margin:0}#status{margin:0}details{margin:.55rem .25rem 0}@media(max-width:21rem){.frame{padding-inline:.65rem}.control{padding-inline:.5rem}.presets{gap:.22rem}}
+
+:root{color-scheme:dark;--paper:#101513;--surface:#19221d;--ink:#eef3ed;--muted:#bac9bf;--line:#394b40;--fern:#9adab3;--lime:#dbf58f}
+.brand{background:#273c30;color:#b7efcc}
+.telemetry{background:#143426;border:1px solid #3b6652;color:#f4f8ee}
+.badge{border-color:#8aab95}.units,.target{color:#c5d7c8}
+.step,.copy{background:#25382d;color:#ecf5ed;border-color:#536e5e}
+.step:disabled,.start:disabled{color:#aab9ae;background:#212b25;border-color:#405347}
+.start{background:#82d2a6;color:#13251b}
+.link-btn:disabled{color:#aebfb4}
+#status[data-mode=warn]{color:#ffb993}
+.detail-body textarea{background:#101713;color:var(--ink)}
+#stop{background:#c4343e;color:white}
+#stop:disabled{background:#38252a;color:#e3bfc1;border-color:#6a4850}
+#stop-help{color:#d3dfd5}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline-color:#95c8ff}
+
+/* Diagnostics are hidden within the header menu; the Stop dock stays pinned. */
+.settings{position:relative;margin:0 0 0 auto;border:0}
+.settings summary{display:grid;place-items:center;width:3rem;min-height:3rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);font-size:1.55rem;line-height:1}
+.settings summary::marker{content:''}
+.settings[open] summary{border-color:var(--fern)}
+.menu-panel{position:absolute;z-index:3;inset-inline-end:0;top:calc(100% + .35rem);width:min(18rem,calc(100vw - 2rem));padding:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:.85rem;box-shadow:0 .5rem 1.5rem #0004}
+.menu-title{font-weight:750;margin-bottom:.4rem}
+.menu-panel textarea{max-height:25vh;max-height:25dvh;resize:vertical}
+.dock{z-index:5}
+.walk-stats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.55rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.85rem;background:var(--surface)}
+.walk-stats div{display:grid;gap:.06rem;min-width:0}
+.walk-stats div+div{border-inline-start:1px solid var(--line);padding-inline-start:.65rem}
+.walk-stats span{font-size:.875rem;color:var(--muted)}
+.walk-stats b{font-size:1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+</style></head>
+<body><svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-track" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 17.5 10.5 9h7M5.5 21H21a3.5 3.5 0 0 0 0-7H12"/><path d="M9.5 17.5h10.8"/></g></symbol>
+<symbol id="i-bt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 11-6 5V2l6 5L6 18"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.5c0-1 1.1-1.6 2-1l13 7.5c.8.4.8 1.6 0 2l-13 7.5c-.9.5-2 0-2-1z"/></symbol>
+<symbol id="i-report" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 12h4l2.4-7.5 3.4 15 2.6-7.5H20"/></symbol>
+</defs></svg>
+<div class="viewport"><div class="frame">
+<header><span class="brand" aria-hidden="true"><svg><use href="#i-track"/></svg></span><h1>Walking pad</h1><details class="settings"><summary aria-label="Menu" title="Menu"><span aria-hidden="true">⋯</span></summary><div class="menu-panel detail-body"><div class="menu-title">Diagnostics</div><label for="log">Connection report</label><textarea id="log" readonly rows="7"></textarea><button id="copy" class="copy">Copy report</button></div></details></header>
+<main><section class="telemetry" aria-labelledby="speed-title"><div class="tele-top"><h2 class="eyebrow" id="speed-title">Belt speed</h2><span id="link-badge" class="badge">Not connected</span></div>
+<div class="dial" aria-hidden="true"><span id="speed-value">—</span><span class="units">km/h</span></div><span class="sr" id="speed">No reading</span>
+<div class="scale" aria-hidden="true"><i id="meter-fill"></i></div>
+<div class="target"><span>Target</span> <b id="requested">—</b></div></section>
+<section class="control" aria-labelledby="control-title"><div class="sec-head"><h2 id="control-title" class="sr">Belt controls</h2><button id="connect" class="link-btn"><svg><use href="#i-bt"/></svg>Connect</button><button id="disconnect" class="link-btn" hidden disabled>Disconnect</button></div>
+<p id="status" role="status" aria-atomic="true">Not connected.</p><span class="sr" id="critical" role="alert" aria-atomic="true"></span>
+<div class="presets" role="group" aria-label="Quick speeds in kilometers per hour">
+<button id="preset-1500" class="step" aria-label="Set speed to 1.5 kilometers per hour" aria-pressed="false" disabled>1.5</button><button id="preset-2000" class="step" aria-label="Set speed to 2.0 kilometers per hour" aria-pressed="false" disabled>2.0</button><button id="preset-2500" class="step" aria-label="Set speed to 2.5 kilometers per hour" aria-pressed="false" disabled>2.5</button><button id="preset-3000" class="step" aria-label="Set speed to 3.0 kilometers per hour" aria-pressed="false" disabled>3.0</button><button id="preset-3500" class="step" aria-label="Set speed to 3.5 kilometers per hour" aria-pressed="false" disabled>3.5</button></div>
+<div class="steps"><button id="down" class="step" aria-label="Slower" disabled><strong aria-hidden="true">−</strong></button><button id="up" class="step" aria-label="Faster" disabled><strong aria-hidden="true">+</strong></button></div>
+<button id="start" class="start" aria-describedby="start-hint" disabled><svg><use href="#i-play"/></svg>Start</button><p id="start-hint" class="hint" aria-live="polite" hidden></p></section>
+
+<section class="walk-stats" aria-label="Estimated belt activity">
+<div><span>This session</span><b id="walk-session">0:00 · 0 m</b></div>
+<div><span>Total</span><b id="walk-total">0:00 · 0 m</b></div>
+</section></main></div></div>
+<footer class="dock" aria-label="Stop control"><div class="dock-inner"><button id="stop" aria-describedby="stop-help" disabled><svg><use href="#i-stop"/></svg>Stop</button><p id="stop-help">Keep the physical switch within reach.</p></div></footer>
+<script>
+'use strict';
+// Protocol facts cross-checked with azmke/pitpat-treadmill-control
+// src/treadmill_data.py and src/bluetooth_manager.py (MIT).
+const PitPatStatus = (() => {
+  function decode(view) {
+    if (!view || (view.byteLength !== 56 && view.byteLength !== 51)) return {error:'unexpected length'};
+    const b=new Uint8Array(view.buffer,view.byteOffset,view.byteLength);
+    // Inbound firmware variants use 00 or 04; transmit framing is unchanged.
+    // Four transport bytes, then a full (52) or periodic (47) status frame.
+    const n=b.length, bodyLength=n-4;
+    if(b[0]!==0x4d || (b[1]!==0 && b[1]!==4) || b[3]!==bodyLength || b[4]!==0x68 || b[5]!==bodyLength || b[n-1]!==0x43)
+      return {error:'unrecognized envelope'};
+    let xor=0;
+    for(let i=5;i<n-2;i++) xor^=b[i];
+    if(xor!==b[n-2]) return {error:'checksum mismatch'};
+    const unit=b[30]&0x80?'mph':'km/h';
+    const speed=view.getUint16(7,false)/1000;
+    const max=view.getUint16(31,false)/1000;
+    const toKph=unit==='mph'?1.609344:1;
+    if (max===0 || max*toKph>6.2 || speed>max)
+      return {error:'speed or limit outside this pad’s range'};
+    return {unit,speed,max,seq:b[2],stateBits:(b[30]>>3)&3,firmware:b[29]};
+  }
+  // This is the only outbound treadmill payload. No motion/activation opcodes.
+  function heartbeat(seq) {
+    return Uint8Array.of(0x4d,0x00,seq&0xff,0x05,0x6a,0x05,0xfd,0xf8,0x43);
+  }
+  return {decode,heartbeat};
+})();
+if(typeof module==='object')module.exports=PitPatStatus;
+
+</script>
+<script>
+'use strict';
+// Command fields corroborated by azmke/pitpat-treadmill-control's TreadmillController.
+// Only the metric 1 km/h start and zero-speed stop exist in this probe.
+const BeltProbe=(()=>{
+ const MIN=1000;
+ function frame(kind,seq) {
+   if(kind!=='start'&&kind!=='stop')throw Error('Unsupported command');
+   const b=new Uint8Array(27), p=b.subarray(4);
+   b.set([0x4d,0,seq&255,23]);
+   p[0]=0x6a;p[1]=23;p[8]=1;p[10]=80;p[22]=0x43;
+   if(kind==='start'){p[6]=MIN>>>8;p[7]=MIN&255;p[12]=4;}
+   let protocolField=58965456623n;
+   for(let i=20;i>=13;i--){p[i]=Number(protocolField&255n);protocolField>>=8n;}
+   for(let i=1;i<=20;i++)p[21]^=p[i];
+   return b;
+ }
+ function session(now=()=>Date.now()) {
+   let phase='checking', last=0, good=0, started=0, movingAt=null,
+       lastStop=0, stopTries=0, alert='';
+   function stop(reason='Stop requested') {
+     if(!['starting','moving','stopping'].includes(phase))return false;
+     if(phase!=='stopping'){phase='stopping';alert=reason;}
+     return true;
+   }
+   return {
+     snapshot:()=>({phase,alert,good,last,movingAt,stopTries}),
+     observe(d) {
+       const t=now();
+       if(!d || d.error || d.unit!=='km/h' || d.firmware!==27 || d.max!==6){
+         good=0;stop('Unexpected or invalid status');return;
+       }
+       if(phase==='starting'||phase==='moving'){
+         if(d.speed>1.05){stop('Unexpected speed');return;}
+         if(d.speed>0 && movingAt===null){movingAt=t;phase='moving';}
+       }
+       if(phase==='stopping'&&stopTries>0&&t>lastStop&&d.speed===0&&d.stateBits===0){
+         phase='verified';alert=movingAt===null?'Idle confirmed; belt movement was not detected.':'Movement and return to zero confirmed.';
+       }
+       if (t-last>1800) good=0;
+       if(d.speed===0&&d.stateBits===0)good++;else good=0;
+       last=t;
+     },
+     canStart:()=>phase==='checking'&&good>=4&&now()-last<1600,
+     requestStart(armed,visible) {
+       if(!armed||!visible||!this.canStart())return false;
+       phase='starting';started=now();return true;
+     },
+     stop,
+     tick(visible=true){
+       const t=now();
+       if(phase==='starting'||phase==='moving'){
+         if(!visible||t-last>2200)stop('Lost live status or tab is hidden');
+         else if(t-started>=5500||(movingAt!==null&&t-movingAt>=1600))stop('Test time limit');
+       }
+       if(phase==='stopping'&&stopTries>=3&&t-lastStop>1700){phase='fault';alert='Stop not confirmed. Use the red power switch now.';}
+     },
+     nextStop() {
+       if(phase!=='stopping'||stopTries>=3|| (stopTries>0&&now()-lastStop<900))return false;
+       stopTries++;lastStop=now();return true;
+     },
+     lost(){
+       const active=['starting','moving','stopping','fault'].includes(phase);
+       phase='fault';alert=active?'Bluetooth lost or Stop not confirmed. Use the red power switch now.':'Bluetooth disconnected.';
+       return active;
+     }
+   };
+ }
+ return {frame,session};
+})();
+if(typeof module==='object')module.exports=BeltProbe;
+
+</script>
+<script>
+'use strict';
+// Same FFFF envelope and motion fields as the hardware-tested empty-belt probe.
+const PadControl=(()=>{
+ const MIN=1000,MAX=3500,STEP=200,PRESETS=Object.freeze([1500,2000,2500,3000,3500]);
+ const validSpeed=val=>Number.isInteger(val)&&val>=MIN&&val<=MAX&&(val-MIN)%100===0;
+ function command(kind,seq,milli=0){
+   if(!['start','speed','stop'].includes(kind))throw Error('unsupported command');
+   const val=kind==='start'?MIN:kind==='stop'?0:milli;
+   if(kind==='speed'&&!validSpeed(val))throw Error('out of walking range');
+   const wire=BeltProbe.frame(kind==='stop'?'stop':'start',seq);
+   const body=wire.subarray(4);
+   body[6]=val>>>8;body[7]=val&255;
+   if(kind==='speed')body[8]=5;
+   body[21]=0;for(let i=1;i<=20;i++)body[21]^=body[i];
+   return wire;
+ }
+ function session(now=()=>performance.now()){
+   const MIN_INTERVAL=600, MAX_GAP=1800, MATCH=0.12;
+   let phase='idle',last=-Infinity,wireSeq=null,qualified=0,idleSince=Infinity,reading=null,target=MIN,
+       queued=null,flightId=null,motionAck=false,issued=-Infinity,deadline=0,serial=0,
+       tries=0,stopAt=-Infinity,stopBegan=0,stopAck=false,zero=0,low=Infinity,progress=-Infinity,
+       deviation=0,issuedFrom=MIN,note='';
+   const active=()=>['starting','walking','adjusting','stopping','fault'].includes(phase);
+   const braking=()=>phase==='stopping'||phase==='fault';
+   const fresh=()=>!!reading&&now()-last<1600;
+   const matches=(speed,milli)=>Math.abs(speed-milli/1000)<=MATCH+1e-8;
+   const idleRead=d=>d?.stateBits===0&&d.speed===0;
+   const running=d=>d?.stateBits===1&&d.speed>0;
+   const resetVotes=()=>{qualified=0;idleSince=Infinity;zero=0;};
+   function stop(reason='Stop requested.',allowIdle=false){
+     if(phase==='disconnected'||(!active()&&!allowIdle))return false;
+     if(!braking()){
+       phase='stopping';note=reason;tries=0;zero=0;stopAt=-Infinity;stopAck=false;
+       qualified=0;stopBegan=now();low=reading?.speed??Infinity;progress=-Infinity;
+       flightId=null;motionAck=false;deviation=0;
+     }
+     queued=null;
+     return true;
+   }
+   function urgent(reason){
+     if(!active())return;
+     stop(reason);
+     // Keep the first emergency warning until independently verified idle. Warnings
+     // must not reset the retry budget or prevent the first available Stop write.
+     if(phase!=='fault'){phase='fault';note=reason;}
+   }
+   function gap(reason){
+     resetVotes();
+     if(active())urgent(reason);
+   }
+   function observe(d){
+     const t=now();
+     if(!d||d.error||d.unit!=='km/h'||d.firmware!==27||d.max!==6||
+        !Number.isFinite(d.speed)||d.speed<0||d.speed>d.max||
+        !Number.isInteger(d.stateBits)||d.stateBits<0||d.stateBits>3||
+        !Number.isInteger(d.seq)||d.seq<0||d.seq>255){
+       resetVotes();reading=null;stop('Invalid status. Sending Stop.');return false;
+     }
+     const previous=wireSeq, delta=previous===null?1:(d.seq-previous+256)%256;
+     // A resumed tab may receive a frame before its first timer tick. Detect the
+     // old timestamp here as well so observing a late frame cannot hide the gap.
+     if(last!==-Infinity&&t-last>MAX_GAP)gap('Live status interrupted. Use the physical power switch now.');
+     if(previous!==null&&delta===0){resetVotes();return false;}
+     if(previous!==null&&delta!==1){
+       gap('Status sequence interrupted. Use the physical power switch now.');
+       // Backwards/out-of-order packets are not a new baseline (nor fresh).
+       // Recovery after a device counter reset requires a new connection.
+       if(delta>127)return false;
+     }
+     wireSeq=d.seq;
+     if(last!==-Infinity&&t-last<MIN_INTERVAL){
+       // Batched notifications cannot prove multiple independent idle samples.
+       resetVotes();
+       if(queued||(!idleRead(d)&&phase==='idle'))stop('Unexpected timing or state. Sending Stop.',true);
+       return false;
+     }
+     last=t;reading=d;
+     if(phase==='idle'){
+       if(idleRead(d)){if(qualified===0)idleSince=t;qualified=Math.min(5,qualified+1);}
+       else {qualified=0;stop('Unexpected motion or state. Sending Stop.',true);}
+     }else if(braking()){
+       if(stopAck&&t>stopAt&&idleRead(d)){
+         if(++zero>=2){phase='idle';qualified=0;target=MIN;note='Stop confirmed: 0.00 km/h.';}
+       }else{
+         zero=0;
+         if(phase==='stopping'&&tries&&d.stateBits===0&&d.speed<low-0.025){
+           low=d.speed;progress=t;note='Belt slowing. Waiting for zero.';
+         }
+       }
+     }else{
+       if(d.speed>MAX/1000+0.05){stop('Unexpected speed. Sending Stop.');return true;}
+       if(queued){
+         if(queued.kind==='start'?!idleRead(d):(!running(d)||!matches(d.speed,queued.from))){
+           stop('Device changed before command. Sending Stop.');return true;
+         }
+         return true; // No unissued motion command can be confirmed by telemetry.
+       }
+       if((phase==='walking'||phase==='adjusting')&&!running(d)){
+         stop('Belt no longer reports running. Sending Stop.');return true;
+       }
+       if(phase==='starting'&&!running(d)&&!idleRead(d)&&!(d.stateBits===3&&d.speed===0)){
+         stop('Unexpected starting state. Sending Stop.');return true;
+       }
+       if((phase==='starting'||phase==='adjusting')&&running(d)&&d.speed>Math.max(issuedFrom,target)/1000+0.4){
+         stop('Unexpected speed during change. Sending Stop.');return true;
+       }
+       if(phase==='walking'){
+         if(!matches(d.speed,target)){
+           deviation++;
+           if(Math.abs(d.speed-target/1000)>0.4||deviation>=2)stop('Speed differs from your setting. Sending Stop.');
+           else note='Measured speed differs from your setting. Checking.';
+         }else {deviation=0;note='Speed confirmed.';}
+       }else if(running(d)&&motionAck&&t>issued&&matches(d.speed,target)){
+         phase='walking';deviation=0;note='Speed confirmed.';
+       }
+     }
+     return true;
+   }
+   function startGate(visible){
+     if(!visible)return 'hidden';
+     if(phase!=='idle')return phase==='fault'?'fault':'not-idle';
+     if(!fresh())return 'no-live-status';
+     if(qualified<5||last-idleSince<3000||!idleRead(reading))return 'checking-zero';
+     return 'ready';
+   }
+   function requestStart(visible){
+     if(startGate(visible)!=='ready')return false;
+     phase='starting';target=MIN;motionAck=false;issued=-Infinity;queued={kind:'start',id:++serial};
+     deadline=now()+7000;note='Starting at 1.0 km/h.';return true;
+   }
+   function adjust(dir,visible){
+     if(![-1,1].includes(dir))return false;
+     return setSpeed(Math.max(MIN,Math.min(MAX,target+dir*STEP)),visible);
+   }
+   function preset(value,visible){return PRESETS.includes(value)&&setSpeed(value,visible);}
+   function setSpeed(next,visible){
+     if(!validSpeed(next)||next===target||!visible||phase!=='walking'||!fresh()||!running(reading)||!matches(reading.speed,target))return false;
+     const from=target;target=next;phase='adjusting';motionAck=false;issued=-Infinity;
+     queued={kind:'speed',milli:target,from,id:++serial};deadline=now()+4500;note='Waiting for speed confirmation.';return true;
+   }
+   function tick(visible=true){
+     const t=now();
+     if(active()&&t-last>MAX_GAP){
+       resetVotes();urgent('Live status interrupted. Use the physical power switch now.');
+     }else if(['starting','walking','adjusting'].includes(phase)){
+       if(!visible)stop('Tab is hidden. Sending Stop.');
+       else if(phase!=='walking'&&t>deadline)stop('Change wasn’t confirmed. Sending Stop.');
+     }
+     if(phase==='stopping'){
+       const slowing=(zero>0||t-progress<=2300);
+       if(t-stopBegan>13000||(tries>=3&&!slowing&&t-stopAt>2200)){
+         urgent('Stop not confirmed. Use the physical power switch now.');
+       }
+     }
+   }
+   function next(visible){
+     if(braking()&&tries<3&&(tries===0||(now()-stopAt>=900&&!zero&&(phase==='fault'||now()-progress>2300)))){
+       tries++;stopAt=now();return {kind:'stop',id:++serial};
+     }
+     if(!queued)return null;
+     const p=queued;queued=null;
+     const expected=p.kind==='start'?(phase==='starting'&&qualified>=5&&last-idleSince>=3000&&idleRead(reading)):
+         (phase==='adjusting'&&running(reading)&&matches(reading.speed,p.from));
+     if(!visible||!fresh()||!expected){stop('Command canceled. Sending Stop.');return next(visible);}
+     flightId=p.id;issuedFrom=p.from??MIN;issued=now();return p;
+   }
+   function writeSettled(p,ok){
+     if(!p||phase==='disconnected')return;
+     if(!ok){
+       if(active())urgent('Bluetooth write failed; Stop is not confirmed. Use the physical power switch now.');
+       return;
+     }
+     if(p.kind==='stop'&&braking()){
+       stopAck=true;
+       if(phase==='stopping'&&note.startsWith('Stop is waiting'))note='Stop sent. Waiting for zero.';
+     }
+     if((p.kind==='start'||p.kind==='speed')&&flightId===p.id&&!braking())motionAck=true;
+   }
+   function blockedStop(){if(phase==='stopping'&&tries===0)note='Stop is waiting for Bluetooth. If the belt is moving, use the physical power switch now.';}
+   function lost(){
+     note=active()?'Connection lost. Use the physical power switch now.':'Bluetooth disconnected.';
+     phase='disconnected';queued=null;reading=null;resetVotes();
+   }
+   return {observe,requestStart,startGate,adjust,preset,tick,next,stop,lost,fresh,urgent,blockedStop,writeSettled,
+     snapshot:()=>({phase,qualified,reading,target,note,active:active(),braking:braking(),stopUnsent:braking()&&tries===0})};
+ }
+ return {command,session,MIN,MAX,PRESETS};
+})();
+if(typeof module==='object')module.exports=PadControl;
+
+</script>
+<script>
+'use strict';
+// Passive, best-effort estimates from validated belt-speed samples only.
+const WalkStats=(()=>{
+ const KEY='walking-pad.activity.v1', MAX_GAP_MS=1600;
+ const zero=()=>({ms:0,meters:0});
+ const good=n=>Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER;
+ const plus=(a,b)=>({ms:a.ms+b.ms,meters:a.meters+b.meters});
+ function create(storage=()=>window.localStorage){
+   function load(store){
+     const raw=JSON.parse(store?.getItem(KEY)??'null');
+     return good(raw?.ms)&&good(raw?.meters)?{ms:raw.ms,meters:raw.meters}:zero();
+   }
+   let saved=zero(),pending=zero(),current=zero(),previous=null;
+   try{saved=load(storage());}catch{}
+   function sample(t,speed){
+     if(!good(t)||!good(speed)||speed>6){previous=null;return;}
+     const before=previous;previous={t,speed};
+     if(!before)return;
+     const dt=t-before.t;
+     if(dt<=0||dt>MAX_GAP_MS||!(speed>0||before.speed>0))return;
+     const span={
+       ms:dt*(speed>0&&before.speed>0?1:0.5),
+       meters:(speed+before.speed)/2*dt/3600
+     };
+     current=plus(current,span);pending=plus(pending,span);
+   }
+   function flush(){
+     if(!pending.ms)return;
+     try{
+       const store=storage();if(!store)return;
+       const merged=plus(load(store),pending);
+       store.setItem(KEY,JSON.stringify(merged));
+       saved=merged;pending=zero();
+     }catch{} // Storage can be unavailable; keep this tab's counters.
+   }
+   return {sample,flush,gap:()=>{previous=null;},snapshot:()=>({current:{...current},total:plus(saved,pending)})};
+ }
+ function time(ms){
+   const n=Math.floor(ms/1000), h=Math.floor(n/3600), m=Math.floor(n/60)%60, s=n%60;
+   const pad=v=>String(v).padStart(2,'0');
+   return h?h+':'+pad(m)+':'+pad(s):m+':'+pad(s);
+ }
+ const distance=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
+ return {create,time,distance};
+})();
+if(typeof module==='object')module.exports=WalkStats;
+
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const canUseBluetooth=()=>window.isSecureContext!==false&&Boolean(navigator.bluetooth);
+const [connect,off,start,down,up,stop,status,speed,report,copy,hint]=['connect','disconnect','start','down','up','stop','status','speed','log','copy','start-hint'].map(el);
+let dev,writer,source,clock,seq=0,session=PadControl.session(),wake,connecting=false,link=false,flight=null,generation=0,locked=false,closing=false,logs=[],lastNote='',lastRead='',lastGate='';
+const activity=WalkStats.create();
+let trackWalk=false;
+const presets=PadControl.PRESETS.map(value=>[value,el('preset-'+value)]);
+function log(s){logs.push(s);if(logs.length>60)logs.shift();report.value=logs.join('\n');}
+function render(){
+ const s=session.snapshot(),go=link&&!!writer,good=session.fresh();
+ connect.disabled=link||connecting||locked||!canUseBluetooth();
+ off.disabled=!link||s.active||!good||s.reading?.speed!==0||s.reading?.stateBits!==0;
+ const gate=!canUseBluetooth()?'unavailable':!go?'not-connected':session.startGate(!document.hidden);
+ const explain={
+   'unavailable':'Bluetooth unavailable. Open the downloaded file in Chrome.',
+   'not-connected':locked?'Use the physical switch now.':'',
+   'hidden':'Keep Chrome visible.',
+   'fault':'Stop isn’t confirmed. Use the physical switch.',
+   'not-idle':'',
+   'no-live-status':'Waiting for belt…',
+   'checking-zero':'Checking zero: '+Math.min(5,s.qualified)+'/5',
+   'ready':''
+ };
+ const detail=explain[gate];
+ if(hint.textContent!==detail)hint.textContent=detail;
+ hint.hidden=!detail;
+ if(go&&gate!==lastGate){log('Start: '+(explain[gate]||gate));lastGate=gate;}
+ start.disabled=gate!=='ready';
+ const canAdjust=go&&s.phase==='walking'&&good&&!document.hidden&&s.reading?.stateBits===1&&Math.abs(s.reading.speed-s.target/1000)<=0.12000001;
+ up.disabled=!canAdjust||s.target>=PadControl.MAX;
+ down.disabled=!canAdjust||s.target<=PadControl.MIN;
+ for(const [value,button] of presets){
+   const selected=go&&['walking','adjusting'].includes(s.phase)&&s.target===value;
+   button.disabled=!canAdjust||selected;
+   button.setAttribute('aria-pressed',String(selected));
+ }
+ stop.disabled=!go;
+ speed.textContent=go&&good&&s.reading?s.reading.speed.toFixed(2)+' km/h':'—';
+ if(s.note&&s.note!==lastNote){log(s.note);lastNote=s.note;}
+ // Presentation only: never emit commands, infer stopped from state bits, or substitute a target for a missing reading.
+ const live=!!(go&&good&&s.reading),setting=go&&['starting','walking','adjusting'].includes(s.phase);
+ const setText=(id,value)=>{const node=el(id);if(node.textContent!==value)node.textContent=value;};
+ const alert=locked||s.phase==='fault', lost=locked||s.phase==='disconnected';
+ setText('critical',alert?(s.note||'Use the physical power switch now.'):'');
+ connect.hidden=!!go;off.hidden=!go;
+ setText('speed-value',live?s.reading.speed.toFixed(2):'—');
+ setText('requested',setting?(s.target/1000).toFixed(1)+' km/h':(go&&s.phase==='stopping'?'Stop':'—'));
+ el('meter-fill').style?.setProperty('--portion',live?Math.max(0,Math.min(100,s.reading.speed*100000/PadControl.MAX))+'%':'0%');
+ const badge=connecting?'Pairing…':alert?(locked?'Link lost':'Check belt'):go?(live?'Connected':'No fresh reading'):lost?'Disconnected':'Not connected';
+ setText('link-badge',badge);
+ if(el('link-badge').dataset)el('link-badge').dataset.mode=alert?'warn':go&&live?'live':'idle';
+ if(status.dataset)status.dataset.mode=alert?'warn':'normal';
+ const message=alert?s.note:go&&s.phase==='stopping'?(s.note==='Belt slowing. Waiting for zero.'?'Slowing…':s.note):
+   go&&s.phase==='starting'?'Starting…':go&&s.phase==='adjusting'?'Changing speed…':
+   !go?status.textContent:'';
+ status.hidden=!message;
+ setText('status',message);
+ const stopHelp=alert?'Use the physical power switch now.':go&&s.phase==='stopping'?'Wait for zero. Use the physical switch if needed.':'Keep the physical switch within reach.';
+ setText('stop-help',stopHelp);
+}
+function pump(heartbeat=false){
+ if(!link||!writer)return;
+ const now=performance.now(), s=session.snapshot();
+ if(flight){
+   if(s.stopUnsent&&flight.request?.kind!=='stop'){
+     if(now-flight.since>=300)session.urgent('Stop is blocked by a Bluetooth write. Use the physical power switch now.');
+     else session.blockedStop();
+   }else if(now-flight.since>=1800&&s.active){
+     session.urgent('Bluetooth write stalled; Stop is not confirmed. Use the physical power switch now.');
+   }
+   return;
+ }
+ const requested=session.next(!document.hidden);
+ if(!requested&&!heartbeat)return;
+ const kind=requested?.kind||'status', port=writer, owner=session;
+ const packet=requested?PadControl.command(kind,seq++,requested.milli):PitPatStatus.heartbeat(seq++);
+ const slot={request:requested,since:now};flight=slot;
+ if(requested)log('Sending '+kind+(kind==='speed'?' '+(requested.milli/1000).toFixed(1)+' km/h':'')+'.');
+ function settled(ok){
+   // A write from a prior connection must never clear a new connection's slot
+   // or modify its state. A timeout is not proof an in-flight write was canceled.
+   if(flight!==slot||session!==owner||!link||writer!==port)return;
+   flight=null;owner.writeSettled(requested||{kind:'status'},ok);
+   if(!ok)log('A Bluetooth write failed.');
+   pump();render();
+ }
+ try{
+   // Dispatch synchronously after the last gate, then serialize all GATT writes.
+   Promise.resolve(port.writeValueWithResponse(packet)).then(()=>settled(true),()=>settled(false));
+ }catch{settled(false);}
+}
+function tick(){session.tick(!document.hidden);pump();render();}
+function renderActivity(){
+ const stats=activity.snapshot();
+ for(const [id,row] of [['walk-session',stats.current],['walk-total',stats.total]]){
+   const node=el(id),text=WalkStats.time(row.ms)+' · '+WalkStats.distance(row.meters);
+   if(node.textContent!==text)node.textContent=text;
+ }
+}
+function endWalk(){trackWalk=false;activity.gap();activity.flush();renderActivity();}
+function onFrame(e){
+ if(!link||e.target!==source)return;
+ const d=PitPatStatus.decode(e.target.value);
+ const good=session.observe(d);
+ if(good){
+   const view=d.speed.toFixed(2)+' km/h; state '+d.stateBits;
+   if(lastRead!==view){lastRead=view;log('Status: '+view+'.');}
+ }else if(!logs.at(-1)?.startsWith('Ignored status'))log('Ignored status: '+(d.error||'unexpected configuration')+'.');
+ tick();if(good)pump(true);
+ if(trackWalk){
+   if(good&&!document.hidden)activity.sample(performance.now(),d.speed);
+   else activity.gap();
+   if(!session.snapshot().active)endWalk();
+   else renderActivity();
+ }
+}
+async function holdScreen(){
+ if(!navigator.wakeLock||document.hidden||!link||wake)return;
+ try{const w=await navigator.wakeLock.request('screen');if(!link){await w.release();return;}wake=w;w.addEventListener('release',()=>{if(wake===w)wake=undefined;});}catch{}
+}
+function onDrop(event){
+ if(event?.target&&event.target!==dev)return;
+ ++generation;
+ const wasActive=session.snapshot().active;
+ clearInterval(clock);source?.removeEventListener('characteristicvaluechanged',onFrame);
+ dev?.removeEventListener('gattserverdisconnected',onDrop);
+ if(wake){void wake.release().catch(()=>{});wake=undefined;}
+ if(!closing)session.lost();
+ link=false;flight=null;connecting=false;locked=wasActive&&!closing;writer=undefined;source=undefined;
+ if(closing)status.textContent='';
+ closing=false;render();if(trackWalk)endWalk();
+}
+async function pair(){
+ if(!canUseBluetooth()||link||connecting||locked)return;
+ const gen=++generation, current=()=>gen===generation;
+ connecting=true;status.textContent='';render();
+ session=PadControl.session();seq=0;lastNote='';lastRead='';lastGate='';
+ let selected;
+ try{
+   selected=await navigator.bluetooth.requestDevice({filters:[{name:'PitPat-T01'}],optionalServices:[0xffff]});
+   if(!current())return;
+   dev=selected;selected.addEventListener('gattserverdisconnected',onDrop,{once:true});
+   const server=await selected.gatt.connect();if(!current())return;
+   const service=await server.getPrimaryService(0xffff);if(!current())return;
+   const newWriter=await service.getCharacteristic(0xff01);if(!current())return;
+   const newSource=await service.getCharacteristic(0xff02);if(!current())return;
+   if(!newWriter.properties.write||!newSource.properties.notify)throw Error('Unexpected Bluetooth service');
+   writer=newWriter;source=newSource;source.addEventListener('characteristicvaluechanged',onFrame);
+   await source.startNotifications();if(!current())return;
+   if(!selected.gatt.connected)throw Error('Disconnected');
+   link=true;log('Connected. No automatic start.');clock=setInterval(tick,150);void holdScreen();
+ }catch{
+   if(!current())return;
+   selected?.removeEventListener('gattserverdisconnected',onDrop);
+   source?.removeEventListener('characteristicvaluechanged',onFrame);
+   if(selected?.gatt?.connected)selected.gatt.disconnect();
+   writer=undefined;source=undefined;dev=undefined;
+   status.textContent='Couldn’t connect. Check power and close other treadmill tabs.';
+ }finally{if(current()){connecting=false;render();}}
+}
+connect.addEventListener('click',pair);
+off.addEventListener('click',()=>{
+ if(off.disabled)return;
+ closing=true;
+ if(dev?.gatt?.connected)dev.gatt.disconnect();
+});
+start.addEventListener('click',()=>{
+ if(link&&writer&&session.requestStart(!document.hidden)){activity.gap();trackWalk=true;tick();}
+});
+up.addEventListener('click',()=>{if(link&&session.adjust(1,!document.hidden))tick();});
+down.addEventListener('click',()=>{if(link&&session.adjust(-1,!document.hidden))tick();});
+for(const [value,button] of presets)button.addEventListener('click',()=>{if(link&&session.preset(value,!document.hidden))tick();});
+stop.addEventListener('click',()=>{if(link&&session.stop('Stop pressed.',true))tick();});
+document.addEventListener('visibilitychange',()=>{tick();if(document.hidden)activity.gap();else void holdScreen();});
+window.addEventListener('pagehide',()=>{if(link&&session.stop('Page hidden or closed. Sending Stop.'))pump();activity.gap();activity.flush();});
+copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report.value);copy.textContent='Copied';}catch{report.focus();report.select();}});
+if(!canUseBluetooth())status.textContent='Bluetooth unavailable. Open the downloaded file in Chrome.';
+render();
+renderActivity();
+
+</script>
+</body></html>
